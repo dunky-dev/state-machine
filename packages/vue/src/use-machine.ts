@@ -68,9 +68,9 @@ export function useMachine<
     (snapshot: ConnectSnapshot<State, Context, Event, Props, Computed>) => connect(snapshot),
     {
       reactions: connect.reactions?.map(
-        ([select, react]): Reaction<State, Context, Event, Props, Computed, unknown> => [
+        ([select, callback]): Reaction<State, Context, Event, Props, Computed, unknown> => [
           select,
-          (value, current) => untracked(() => react(value, current)),
+          (value, current) => untracked(() => callback(value, current)),
         ],
       ),
     },
@@ -94,9 +94,8 @@ export function useMachine<
   // Not deep: setProps compares top-level identities, so walking prop values is wasted work.
   watch(read, next => connection.setProps(next))
 
-  // After mount: start, then the effects, as React orders them. A <KeepAlive> deactivation
-  // pauses both, like React's <Activity>; onActivated also fires on the first mount, hence the
-  // guard.
+  // After mount: start, then the effects. A <KeepAlive> deactivation pauses both;
+  // onActivated also fires on the first mount, hence the guard.
   let active: (() => void)[] | undefined
   const resume = () => {
     if (active) return
@@ -113,8 +112,8 @@ export function useMachine<
           previous?.()
         }
         // Each run gets its own snapshot of the props, so its cleanup undoes exactly what it
-        // set up, as with React's render props; a cleanup that throws can't block the setup,
-        // and if both throw, both are reported.
+        // set up; a cleanup that throws can't block the setup, and if both throw, both are
+        // reported.
         const run = () =>
           settle([
             teardown,

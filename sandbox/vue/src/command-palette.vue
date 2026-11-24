@@ -11,7 +11,7 @@ import {
 const props = defineProps<CommandPaletteProps>()
 
 // Global ⌘K / Ctrl+K to open — a platform listener, so it lives here as a
-// component effect, not in the machine. Same tuple shape as the React sandbox.
+// component effect, not in the machine. Same tuple shape on every substrate.
 const cmdkShortcut: ComponentEffect<CommandPaletteMachine, CommandPaletteProps> = [
   machine => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -28,8 +28,8 @@ const cmdkShortcut: ComponentEffect<CommandPaletteMachine, CommandPaletteProps> 
 
 // The DOM renderer — zero interaction logic; `useMachine` runs the shared
 // machine and `normalize` maps the logical bindings to DOM props. The
-// component is just markup; the look lives in the stylesheet shared with the
-// React and Solid apps.
+// component is just markup; the look lives in the stylesheet every DOM sandbox
+// shares.
 const { api } = useMachine(
   commandPaletteMachineConfig,
   connectCommandPalette,

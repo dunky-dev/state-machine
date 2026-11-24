@@ -4,17 +4,16 @@
 
 Add `@dunky.dev/vue-state-machine` — the Vue bindings target, for `vue` `^3.4.0`.
 
-A first-class Vue bridge with the same four exports as the React and Solid
-targets. `useMachine` builds the machine and connector once in `setup()`,
+A first-class Vue bridge with the same four exports as every other target.
+`useMachine` builds the machine and connector once in `setup()`,
 exposes the connector's memoized snapshot as a `ComputedRef`, and keeps props
 fresh through `setProps`. After mount it starts the machine, then each
-`ComponentEffect`, as React does; an effect re-runs only when one of its named
-prop deps changes, after the DOM has been patched, and each run gets its own
+`ComponentEffect`; an effect re-runs only when one of its named prop deps
+changes, after the DOM has been patched, and each run gets its own
 snapshot of the props, so its cleanup undoes exactly what it set up. On unmount
 the machine stops before the component's children unmount, then the effect
 cleanups run. Under `<KeepAlive>` a deactivated component pauses — machine
-stopped, effects torn down — and resumes with its state intact, like React's
-`<Activity>`; one mounted into a view that is already deactivated holds still
+stopped, effects torn down — and resumes with its state intact; one mounted into a view that is already deactivated holds still
 until the view activates. Server rendering starts nothing and runs no effect.
 `useSelector` returns a readonly ref holding the selected value as-is; it
 re-selects on machine changes and when a reactive value the selector reads

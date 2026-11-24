@@ -4,8 +4,8 @@
  * documents: build ONCE in setup, start after mount and stop before unmount,
  * keep props fresh via a shallow setProps, run the connector's reactions with
  * the latest callbacks, run each ComponentEffect post-mount as its own
- * dep-keyed effect (React's effect order), and pause everything while a
- * <KeepAlive> holds the component deactivated (React's <Activity>).
+ * dep-keyed effect, and pause everything while a <KeepAlive> holds the
+ * component deactivated.
  */
 import {
   createApp,
@@ -300,8 +300,8 @@ describe('useMachine — component effects', () => {
   })
 
   it('does NOT re-run when the effect body reads a prop outside its deps', async () => {
-    // The authored deps list is the whole re-run contract, as with React's dep
-    // array: a prop the body merely reads must not become a hidden dependency.
+    // The authored deps list is the whole re-run contract: a prop the body
+    // merely reads must not become a hidden dependency.
     const fn = vi.fn((_machine: ToggleMachine, props: ToggleProps) => void props.label)
     const { Comp } = harness([[fn, []]])
     const wrapper = mount(Comp, { props: { label: 'a' } })
@@ -406,7 +406,7 @@ describe('useMachine — component effects', () => {
     expect(log).toEqual(['start', 'effect', 'effect', 'stop', 'cleanup', 'cleanup'])
   })
 
-  it("cleans up once the component's DOM is gone, as React's passive effects do", () => {
+  it("cleans up once the component's DOM is gone", () => {
     let root: Element | null = null
     let attachedAtCleanup: boolean | undefined
     const effects: Effect[] = [
@@ -482,7 +482,7 @@ describe('useMachine — compound teardown', () => {
   })
 })
 
-describe('useMachine — <KeepAlive> pauses like React <Activity>', () => {
+describe('useMachine — <KeepAlive> pauses the machine', () => {
   it('stops the machine and its effects while deactivated, resumes them with state intact', async () => {
     const log: string[] = []
     const { sink, Comp } = harness([loggingEffect(log)], log)

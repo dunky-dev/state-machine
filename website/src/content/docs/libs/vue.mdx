@@ -50,7 +50,7 @@ Vue casts an **absent** `Boolean` prop to `false`, but the machine reads `undefi
 
 ### Replace prop values, don't mutate them
 
-Props reach the machine through `setProps`, which compares each prop by identity, as React does. A value mutated in place — `items.value.push(x)` on an array the parent passes down — keeps its identity, so the machine never sees the change; replace it instead: `items.value = [...items.value, x]`.
+Props reach the machine through `setProps`, which compares each prop by identity. A value mutated in place — `items.value.push(x)` on an array the parent passes down — keeps its identity, so the machine never sees the change; replace it instead: `items.value = [...items.value, x]`.
 
 ### The three imports
 
@@ -205,6 +205,6 @@ const onEscapeKey: Effect = [
 export const dialogEffects = [onEscapeKey]
 ```
 
-The tuple shape is **identical to every other target** — the same effects run everywhere. The deps are prop NAMES (typed `(keyof Props)[]`, so a typo is a compile error); the Vue bridge watches exactly those props, compares each by value, and re-runs after the DOM update, so a prop the effect merely reads never becomes a hidden dependency. Each run gets its own snapshot of the props, as a React effect closes over its render's, so a cleanup undoes exactly what its run set up. As on React, effects start once the machine has; they're cleaned up after it stops, in `onUnmounted` — children before parents, unlike React. If one throws, the others still run and the error goes to Vue's error handling. An effect re-runs after the render its dep change caused, so a machine change it makes — a controlled option echoed into the machine — renders in the pass after: a `post` watcher queued by the same prop change still reads the previous DOM, while `onUpdated` runs after every render, the echoed state's included. The machine only receives `send({ type: 'close' })`; it has no idea a keyboard event exists.
+The tuple shape is **identical to every other target** — the same effects run everywhere. The deps are prop NAMES (typed `(keyof Props)[]`, so a typo is a compile error); the Vue bridge watches exactly those props, compares each by value, and re-runs after the DOM update, so a prop the effect merely reads never becomes a hidden dependency. Each run gets its own snapshot of the props, so a cleanup undoes exactly what its run set up. Effects start once the machine has; they're cleaned up after it stops, in `onUnmounted` — children before parents. If one throws, the others still run and the error goes to Vue's error handling. An effect re-runs after the render its dep change caused, so a machine change it makes — a controlled option echoed into the machine — renders in the pass after: a `post` watcher queued by the same prop change still reads the previous DOM, while `onUpdated` runs after every render, the echoed state's included. The machine only receives `send({ type: 'close' })`; it has no idea a keyboard event exists.
 
 See [Effects](/api/effects) for the full mental model of where each type of effect lives.

@@ -32,14 +32,11 @@ package is the thin Vue edge that runs it. It does four things:
   <button v-bind="props">
 ```
 
-This is a **first-class Vue target**, not a re-export of the React bridge.
-React's adapters re-export onto React Native and OpenTUI because those share a
-React reconciler; Vue has its own reactivity, so the lifecycle is implemented
-with Vue primitives — a `computed` over the connector's memoized snapshot,
-`watch` for prop sync and effect deps, and the `onMounted` / `onUnmounted` /
-`onActivated` / `onDeactivated` hooks — while keeping React's effect order.
-The behavior still lives in the core machine and the component's `connect`;
-this layer only adapts them to Vue.
+This is a **first-class Vue target**: the lifecycle is implemented with Vue
+primitives — a `computed` over the connector's memoized snapshot, `watch` for
+prop sync and effect deps, and the `onMounted` / `onUnmounted` /
+`onActivated` / `onDeactivated` hooks. The behavior still lives in the core
+machine and the component's `connect`; this layer only adapts them to Vue.
 
 ## Quick start
 
@@ -126,8 +123,8 @@ What happened:
 - `api` is a computed ref: the template unwraps it (`api.open`); in script it
   is `api.value.open`. It changes only when the machine or the props do.
 - `normalize` turned `describedBy` into `aria-describedby` and `onPointerEnter`
-  into Vue's `onPointerenter` listener — the same `connect` drives React, Solid,
-  React Native, or a terminal through _their_ `normalize`.
+  into Vue's `onPointerenter` listener — the same `connect` drives every other
+  target through _its_ `normalize`.
 
 That's the whole model. Everything below is reference.
 
@@ -163,23 +160,21 @@ It:
   its snapshot; the computed re-reads it lazily after a change, so `connect()`
   runs once per read rather than once per machine notification, and `api`'s
   identity changes only on a real change.
-- **starts in React's order** — `service.start()` after mount, then the
+- **runs the lifecycle** — `service.start()` after mount, then the
   component's effects. On unmount it stops the machine before the component's
   children unmount, so a part sending from its own teardown reaches a stopped
   machine and fires no prop callback. The effect cleanups follow in
-  `onUnmounted`, which Vue runs children first (React runs passive cleanups
-  parent first) and, under `<Transition>`, while the leaving element is still
-  in the document. The connector wired its
+  `onUnmounted`, which Vue runs children first and, under `<Transition>`,
+  while the leaving element is still in the document. The connector wired its
   [reactions](../core/README.md#reactions-firing-prop-callbacks-without-the-machine-knowing)
   to the machine's own `start`/`stop`, so prop callbacks follow automatically;
   the bridge runs them untracked.
 - **pauses under `<KeepAlive>`** — deactivation stops the machine and tears the
-  effects down; reactivation restarts both, state intact. That is React's
-  `<Activity mode="hidden">` contract: a deactivated component keeps no
-  document listeners, timers, or reactions alive. A component mounted into a
-  view that is already deactivated holds still — no start, no effects — until
-  the view activates. (Vue runs the parts' `onDeactivated` hooks before the
-  root's, so a part shouldn't send from one.)
+  effects down; reactivation restarts both, state intact. A deactivated
+  component keeps no document listeners, timers, or reactions alive. A
+  component mounted into a view that is already deactivated holds still — no
+  start, no effects — until the view activates. (Vue runs the parts'
+  `onDeactivated` hooks before the root's, so a part shouldn't send from one.)
 - **runs nothing on the server** — Vue never mounts during SSR, so
   `renderToString` renders the initial snapshot without starting the machine
   or running an effect (a `document` listener can't crash the server).
@@ -212,9 +207,9 @@ With a runtime declaration, the same rule reads
 ### Replace prop values, don't mutate them
 
 Props reach the machine through `setProps`, which compares each prop by
-identity, as React does. A value mutated in place — `items.value.push(x)` on an
-array the parent passes down — keeps its identity, so the machine never sees
-the change. Replace it instead: `items.value = [...items.value, x]`.
+identity. A value mutated in place — `items.value.push(x)` on an array the
+parent passes down — keeps its identity, so the machine never sees the change.
+Replace it instead: `items.value = [...items.value, x]`.
 
 ### Call it before any `await`
 
@@ -250,8 +245,8 @@ itself** — a DOM `keydown` listener for Escape, a `ResizeObserver` — and the
 Vue-side _effect_.
 
 Each effect is a `[setup/teardown, depPropNames]` tuple (`ComponentEffect`) — the
-**same shape as every other target**, so a component's effects are authored once
-and run unchanged on React, Solid, and Vue:
+**same shape as every other target**, so a component's effects are authored
+once:
 
 ```ts
 // tooltip-effects.ts
@@ -282,14 +277,12 @@ of its named deps changes, and only after Vue has patched the DOM with that
 change (a `post`-flush watcher with one getter per dep, each compared by
 value). The body runs untracked, so a prop it merely reads never becomes a
 hidden dependency — the authored `deps`, typed `(keyof Props)[]`, are the whole
-re-run contract, as with React's dep array. Each run receives the machine and
-its own plain snapshot of the props — as a React effect closes over its
-render's props — so a cleanup undoes exactly what its run set up; a listener
-that reads a prop later sees the setup-time value, so name that prop in the
-deps. Each entry runs on its own: if one throws — on any run or in its
-cleanup — the others still run, a throwing cleanup doesn't block the next
-setup, and every error reaches Vue's error handling
-(`app.config.errorHandler`).
+re-run contract. Each run receives the machine and its own plain snapshot of
+the props, so a cleanup undoes exactly what its run set up; a listener that
+reads a prop later sees the setup-time value, so name that prop in the deps.
+Each entry runs on its own: if one throws — on any run or in its cleanup — the
+others still run, a throwing cleanup doesn't block the next setup, and every
+error reaches Vue's error handling (`app.config.errorHandler`).
 
 An effect re-runs after the render its dep change caused, so a machine change it
 makes — a controlled option echoed into the machine — renders in the pass
@@ -358,9 +351,7 @@ for its own value (`O(readers)`).
 const domProps = normalize(api.value.triggerProps) // { onClick, 'aria-expanded', role, tabindex, ... }
 ```
 
-Same vocabulary as the
-[React DOM normalizer](../react/README.md#normalize--agnostic-bindings--dom-props),
-with Vue's names where they differ:
+The vocabulary is the same on every target; the prop names are Vue's:
 
 - **Listener casing.** Vue derives the DOM event from a listener prop by
   hyphenating its camel tail, so a multi-word event keeps only its leading

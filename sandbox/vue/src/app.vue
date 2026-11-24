@@ -20,7 +20,7 @@ function onSelect(command: Command) {
     <p class="demo-lead">
       One state machine drives this ⌘K palette.
       <br />
-      The same machine + connect runs the Vue, terminal (OpenTUI) and React Native versions
+      The same machine + connect runs this palette on every other substrate
     </p>
     <p class="demo-hint">
       <strong>Last selected: {{ last }}</strong>
