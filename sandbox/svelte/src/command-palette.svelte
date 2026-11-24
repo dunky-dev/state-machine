@@ -10,7 +10,7 @@
   let props: CommandPaletteProps = $props()
 
   // Global ⌘K / Ctrl+K to open — a platform listener, so it lives here as a
-  // component effect, not in the machine. Same tuple shape as the React sandbox.
+  // component effect, not in the machine. Same tuple shape on every substrate.
   const cmdkShortcut: ComponentEffect<CommandPaletteMachine, CommandPaletteProps> = [
     machine => {
       const onKeyDown = (e: KeyboardEvent) => {
@@ -52,8 +52,8 @@
   </button>
 
   {#if view.api.open}
-    <!-- Pointer-only conveniences, like the React and Solid apps: the keyboard
-         path is Escape, which the machine handles from the input. -->
+    <!-- Pointer-only conveniences: the keyboard path is Escape, which the
+         machine handles from the input. -->
     <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
     <div class="cmdk-backdrop" onclick={() => view.api.setOpen(false)}>
       <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->

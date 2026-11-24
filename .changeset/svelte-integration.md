@@ -4,13 +4,12 @@
 
 Add `@dunky.dev/svelte-state-machine` — the Svelte 5 bindings target.
 
-A first-class Svelte bridge written in runes (not a React re-export):
-`useMachine` builds the machine and connector once and exposes the connector's
+A first-class Svelte bridge written in runes: `useMachine` builds the machine and connector once and exposes the connector's
 snapshot as `view.api`, read lazily — `connect()` runs once a transition
 settles, only when read. It starts the machine after mount and stops it on
-destroy before child components tear down (React's order), and runs each
-`ComponentEffect` as its own `$effect`, re-run only when the value of one of its
-named prop deps changes (compared with `Object.is`, like React's dep array).
+destroy before child components tear down, and runs each `ComponentEffect` as
+its own `$effect`, re-run only when the value of one of its named prop deps
+changes (compared with `Object.is`).
 Reactions and their callbacks never become dependencies of the `$effect` that
 changed the machine, and a read of `view.api` from inside a `view.machine.send`
 gets the snapshot the previous send settled to rather than a half-applied
@@ -24,7 +23,7 @@ element spread expects — the DOM's lowercase event attributes (`onclick`,
 handlers consumer-first with the `defaultPrevented` veto, joins `class` and
 `style` strings, merges other `class` shapes as `[consumer, library]`, and keeps
 symbol-keyed attachments. The same `connect` and machine config run unchanged
-across React, Solid, Svelte, React Native, and OpenTUI.
+on every other target.
 
 ```svelte
 <script lang="ts">

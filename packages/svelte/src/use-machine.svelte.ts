@@ -19,7 +19,7 @@ export type ComponentEffect<Machine, Props> = [
 ]
 
 // `$derived` dedups with ===; mapping NaN and -0 to their own keys gives deps
-// React's Object.is semantics.
+// Object.is semantics.
 const NAN = Symbol('NaN')
 const NEGATIVE_ZERO = Symbol('-0')
 const asDep = (value: unknown): unknown =>

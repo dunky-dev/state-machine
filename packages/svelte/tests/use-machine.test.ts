@@ -78,7 +78,7 @@ describe('useMachine — lifecycle', () => {
     expect(onOpenChange).toHaveBeenCalledTimes(1)
   })
 
-  it("starts after mount, before the component effects; stops before their cleanups (React's order)", () => {
+  it('starts after mount, before the component effects; stops before their cleanups', () => {
     const order: string[] = []
     const mounted = () =>
       document.querySelector('[data-testid="toggle"]') ? 'mounted' : 'unmounted'
@@ -101,7 +101,6 @@ describe('useMachine — lifecycle', () => {
     expect(order).toEqual(['start:mounted', 'effect:mounted', 'stop', 'cleanup'])
   })
 
-  // React runs a parent's unmount cleanups before descending into children.
   it('stops before child components tear down, so their cleanup sends fire no reactions', () => {
     const onOpenChange = vi.fn()
     const { unmount } = mount({ onOpenChange, childSends: { destroy: { type: 'toggle' } } })
@@ -326,7 +325,7 @@ describe('useMachine — component effects', () => {
     },
   )
 
-  it('compares deps like React (Object.is): NaN stays equal, -0 differs from 0', async () => {
+  it('compares deps with Object.is: NaN stays equal, -0 differs from 0', async () => {
     const fn = vi.fn()
     const { rerender } = mount({ delay: NaN, effects: [[fn, ['delay']]] })
     await rerender({ label: 'b' }) // an unrelated change re-reads the NaN dep
@@ -348,8 +347,8 @@ describe('useMachine — component effects', () => {
   })
 
   it('does NOT re-run when the effect body reads a prop outside its deps (untracked)', async () => {
-    // The authored deps list is the whole re-run contract — same as React's
-    // dep array. A prop the effect merely reads must not become a dependency.
+    // The authored deps list is the whole re-run contract: a prop the effect
+    // merely reads must not become a dependency.
     const fn = vi.fn((_machine: ToggleMachine, props: ToggleProps) => void props.label)
     const { rerender } = mount({ label: 'a', effects: [[fn, []]] })
     await rerender({ label: 'b' })

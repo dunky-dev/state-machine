@@ -32,12 +32,10 @@ package is the thin Svelte edge that runs it. It does four things:
   <button {...props}>
 ```
 
-This is a **first-class Svelte target**, not a re-export of the React bridge.
-React's adapters re-export onto React Native and OpenTUI because those share a
-React reconciler; Svelte has its own reactivity, so the lifecycle is written in
-runes — `$state`, `$derived`, `$effect.pre`, `$effect`, `untrack` — and there
-is no `useSyncExternalStore`. The behavior still lives in the core machine
-and the component's `connect`; this layer only adapts them to Svelte.
+This is a **first-class Svelte target**: the lifecycle is written in runes —
+`$state`, `$derived`, `$effect.pre`, `$effect`, `untrack`. The behavior still
+lives in the core machine and the component's `connect`; this layer only
+adapts them to Svelte.
 
 ## Quick start
 
@@ -107,8 +105,8 @@ What happened:
   each change is a fresh snapshot, and Svelte touches the DOM only where a value
   differs.
 - `normalize` turned `onPointerEnter` into `onpointerenter` and `describedBy`
-  into `aria-describedby` — the same `connect` drives React, React Native, or a
-  terminal through _their_ `normalize`.
+  into `aria-describedby` — the same `connect` drives every other target
+  through _its_ `normalize`.
 
 That's the whole model. Everything below is reference.
 
@@ -165,8 +163,8 @@ connect, props)`, seeded with a **plain copy** of the props, never the live
   hook would close this). Selectors and callbacks that read the machine instead
   are safe on every path.
 - **runs the lifecycle** — `service.start()` after mount; `service.stop()` when
-  the component is destroyed, **before** its child components tear down (React's
-  order), so a child's cleanup send fires no reactions. The connector wired its
+  the component is destroyed, **before** its child components tear down, so a
+  child's cleanup send fires no reactions. The connector wired its
   [reactions](../core/README.md#reactions--firing-prop-callbacks-without-the-machine-knowing)
   to the machine's own `start`/`stop`, so prop-callbacks follow automatically.
 - **runs the component's substrate effects** — one `$effect` per
@@ -195,9 +193,9 @@ reactive code precise:
 
 ### Why a props getter
 
-React hands `useMachine` a fresh `props` value each render; a Svelte component's
-script runs once, and its props are reactive bindings. Pass a getter and the
-bridge reads the current props inside its effects. `() => props` (the
+A Svelte component's script runs once, and its props are reactive bindings.
+Pass a getter and the bridge reads the current props inside its effects.
+`() => props` (the
 `$props()` object) is the usual form; a getter that builds its own object —
 `() => ({ closeOnEscape, ...rest })`, to apply destructured defaults — works the
 same, because effect deps are compared by value, not by which props the getter
@@ -213,9 +211,8 @@ itself** — a DOM `keydown` listener for Escape, a `ResizeObserver` — and the
 Svelte-side _effect_.
 
 Each effect is a `[setup/teardown, depPropNames]` tuple (`ComponentEffect`) — the
-**same shape as every other target**, so a component's effects are authored once
-and run unchanged on React, Solid, and Svelte. A dialog's Escape-to-close, typed
-against its `./dialog` module:
+**same shape as every other target**, so a component's effects are authored
+once. A dialog's Escape-to-close, typed against its `./dialog` module:
 
 ```ts
 import type { ComponentEffect } from '@dunky.dev/svelte-state-machine'
@@ -238,12 +235,12 @@ export const onEscapeKey: Effect = [
 
 `useMachine` runs the list — **one `$effect` per entry**. Each named dep is read
 through its own `$derived`, so the effect re-runs (cleanup → setup) only when
-one of those prop VALUES changes — compared with `Object.is`, as React compares
-its dep array — never on unrelated changes; the body runs `untrack`ed, so a prop
-it merely reads never becomes a hidden dependency. The deps are prop NAMES —
-typed `(keyof Props)[]`, so a typo is a compile error — and the authored list is
-the whole re-run contract, identical to every other target. There is no
-rules-of-hooks constraint, but the list stays a module constant by convention.
+one of those prop VALUES changes — compared with `Object.is` — never on
+unrelated changes; the body runs `untrack`ed, so a prop it merely reads never
+becomes a hidden dependency. The deps are prop NAMES — typed
+`(keyof Props)[]`, so a typo is a compile error — and the authored list is the
+whole re-run contract, identical to every other target. The list stays a
+module constant by convention.
 
 > The agnostic _decision_ lives in the core component's resolver; only the
 > _transport_ (the DOM listener) is here. The machine just receives a plain event.
@@ -305,14 +302,12 @@ waking only for its own value (`O(readers)`).
 const domProps = normalize(view.api.triggerProps) // { onclick, 'aria-expanded', role, tabindex, ... }
 ```
 
-Same vocabulary as the
-[React DOM normalizer](../react/README.md#normalize--agnostic-bindings--dom-props),
-with Svelte's conventions where the prop name differs: event props are the DOM's
-own lowercase attribute names (`onclick`, `onpointerenter`, `onkeydown` —
-Svelte reads `onClick` as a `Click` event), `onValueChange` → `oninput`,
-`onDoublePress` → `ondblclick`, and `focusable` → `tabindex` (`true → 0`,
-`false → -1`). ARIA booleans pass through: Svelte writes `false` as the literal
-`"false"` token, on the client and the server.
+The vocabulary is the same on every target; the prop names are Svelte's:
+event props are the DOM's own lowercase attribute names (`onclick`,
+`onpointerenter`, `onkeydown` — Svelte reads `onClick` as a `Click` event),
+`onValueChange` → `oninput`, `onDoublePress` → `ondblclick`, and `focusable` →
+`tabindex` (`true → 0`, `false → -1`). ARIA booleans pass through: Svelte
+writes `false` as the literal `"false"` token, on the client and the server.
 [Check out the full mapping here](./src/normalize.ts).
 
 `undefined` values are dropped; any key not in the map (`class`, `data-*`, a
