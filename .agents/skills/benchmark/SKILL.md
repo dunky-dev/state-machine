@@ -38,8 +38,8 @@ rendering 1000-row mount + re-render).
 
 ## Step 2 — ASK before updating docs
 
-After showing the numbers, ask the user — use the AskUserQuestion tool — whether
-to update the documented results. Offer at least:
+After showing the numbers, ask the user (using an interactive choice prompt if
+available) whether to update the documented results. Offer at least:
 
 - **Update all docs** — refresh numbers in the benchmark README, the core package
   README, and the website benchmark page.
